@@ -11,9 +11,10 @@ class DashboardController extends Controller
 {
     public function __invoke()
     {
-        $bulan = Pelanggaran::selectRaw('MONTH(tanggal) as m, COUNT(*) as t')
-            ->whereYear('tanggal', now()->year)->groupBy('m')->pluck('t', 'm');
-
+   $bulan = Pelanggaran::selectRaw("CAST(strftime('%m', tanggal) AS INTEGER) as m, COUNT(*) as t")
+    ->whereRaw("strftime('%Y', tanggal) = ?", [now()->format('Y')])
+    ->groupBy('m')
+    ->pluck('t', 'm');
         $kategori = Pelanggaran::join('jenis_pelanggaran as j', 'j.id', '=', 'pelanggaran.jenis_pelanggaran_id')
             ->selectRaw('j.kategori as k, COUNT(*) as t')->groupBy('k')->pluck('t', 'k');
 
